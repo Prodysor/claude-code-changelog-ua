@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code — журнал змін (українською)</title>
+<style>
+  :root{
+    --accent:#2572F2;
+    --accent-soft:#e8f0fe;
+    --ink:#1a1d24;
+    --ink-soft:#5a6473;
+    --line:#e6e9ef;
+    --bg:#f6f8fc;
+    --card:#ffffff;
+    --ok:#1a9d6a;
+    --warn:#d98a1a;
+    --radius:14px;
+    --maxw:920px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(135deg,#1f5fd6 0%,#2572F2 55%,#4a92ff 100%);
+    color:#fff;
+    padding:54px 24px 46px;
+  }
+  .hero-inner{max-width:var(--maxw);margin:0 auto;}
+  .hero h1{margin:0 0 8px;font-size:34px;font-weight:800;letter-spacing:-.5px;}
+  .hero p{margin:0;font-size:17px;opacity:.92;max-width:680px;}
+  .hero .eyebrow{
+    display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;
+    letter-spacing:1.5px;opacity:.85;margin-bottom:14px;
+    background:rgba(255,255,255,.15);padding:5px 12px;border-radius:20px;
+  }
+  .hero .meta{margin-top:18px;font-size:13px;opacity:.8;}
+
+  /* LAYOUT */
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px 80px;}
+
+  /* SEARCH */
+  .searchbar{
+    position:sticky;top:0;z-index:20;
+    background:var(--bg);
+    padding:16px 0 12px;
+    margin-bottom:8px;
+    border-bottom:1px solid var(--line);
+  }
+  .searchbar input{
+    width:100%;padding:13px 16px;font-size:15px;
+    border:1.5px solid var(--line);border-radius:12px;
+    background:#fff;color:var(--ink);outline:none;
+    transition:border-color .15s;
+  }
+  .searchbar input:focus{border-color:var(--accent);}
+  .search-hint{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+  .no-results{display:none;padding:24px;text-align:center;color:var(--ink-soft);}
+
+  /* INTRO CARD */
+  .note{
+    background:var(--accent-soft);
+    border:1px solid #cfe0fd;
+    border-radius:var(--radius);
+    padding:18px 20px;
+    margin:24px 0 8px;
+    font-size:14.5px;
+    color:#234;
+  }
+  .note b{color:var(--accent);}
+
+  /* TOC */
+  .toc{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 22px;margin:20px 0 36px;
+  }
+  .toc h3{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--ink-soft);}
+  .toc ul{list-style:none;margin:0;padding:0;columns:2;column-gap:28px;}
+  .toc li{margin:0 0 8px;break-inside:avoid;font-size:14.5px;}
+  .toc a{color:var(--ink);display:flex;align-items:baseline;gap:8px;}
+  .toc a:hover{color:var(--accent);text-decoration:none;}
+  .toc .ico{font-size:15px;}
+
+  /* SECTIONS */
+  section{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 28px;
+    margin-bottom:22px;
+    scroll-margin-top:80px;
+  }
+  section > h2{
+    margin:0 0 4px;font-size:23px;font-weight:800;letter-spacing:-.3px;
+    display:flex;align-items:center;gap:10px;
+  }
+  section > .sub{margin:0 0 18px;color:var(--ink-soft);font-size:14.5px;}
+
+  .feat{
+    border-left:3px solid var(--accent);
+    padding:2px 0 2px 16px;
+    margin:18px 0;
+  }
+  .feat h4{margin:0 0 4px;font-size:16.5px;font-weight:700;}
+  .feat p{margin:0;color:#333;font-size:14.5px;}
+  .feat .tag{
+    display:inline-block;font-size:11px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);padding:2px 9px;border-radius:6px;margin-left:8px;
+    vertical-align:middle;
+  }
+
+  ul.clean{margin:10px 0 0;padding-left:0;list-style:none;}
+  ul.clean li{
+    position:relative;padding-left:24px;margin-bottom:11px;font-size:14.5px;color:#2a2f38;
+  }
+  ul.clean li::before{
+    content:"▸";position:absolute;left:4px;top:0;color:var(--accent);font-weight:700;
+  }
+  ul.clean li b{color:var(--ink);}
+
+  .cmd{
+    font-family:"SF Mono",ui-monospace,Menlo,Monaco,Consolas,monospace;
+    font-size:13px;background:#f0f3f9;color:#1f3a66;
+    padding:1.5px 7px;border-radius:6px;border:1px solid #e0e6f0;
+    white-space:nowrap;
+  }
+
+  /* minor fixes collapsible */
+  details.minor{
+    margin-top:16px;border-top:1px dashed var(--line);padding-top:14px;
+  }
+  details.minor summary{
+    cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink-soft);
+    list-style:none;user-select:none;
+  }
+  details.minor summary::-webkit-details-marker{display:none;}
+  details.minor summary::before{content:"➕ ";color:var(--accent);}
+  details.minor[open] summary::before{content:"➖ ";}
+  details.minor .mini{font-size:13.5px;color:#444;margin-top:10px;}
+  details.minor .mini li{margin-bottom:8px;}
+
+  footer{
+    text-align:center;color:var(--ink-soft);font-size:13px;
+    padding:30px 24px 10px;
+  }
+  footer .dot{color:var(--accent);}
+
+  @media (max-width:640px){
+    .toc ul{columns:1;}
+    .hero h1{font-size:27px;}
+    section{padding:20px 18px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Claude Code · Release Notes</span>
+    <h1>Журнал змін Claude Code</h1>
+    <p>Огляд українською — від перших версій до Opus 4.8. Зібрано за темами, щоб зрозуміти, куди розвинувся інструмент, а не тонути в тисячах рядків.</p>
+    <div class="meta">Станом на версію 2.1.157 · оновлено 29.05.2026</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="searchbar">
+    <input id="q" type="text" placeholder="🔍 Пошук по тексту (наприклад: workflows, voice, дозволи, MCP)…" autocomplete="off">
+    <div class="search-hint">Друкуй — нерелевантні блоки сховаються. Очисти поле, щоб побачити все.</div>
+  </div>
+
+  <div class="note">
+    <b>Як читати.</b> Цей changelog оновлюється фактично з кожним релізом — це <b>дуже часто</b> (іноді кілька разів на тиждень), тому за ~рік назбиралось ~250 версій. Більшість записів — дрібні багфікси. Тут вони згорнуті під «<i>Дрібні фікси</i>», а великі фічі винесені нагору й пояснені простими словами. Починай із розділу «Що головне зараз».
+  </div>
+
+  <nav class="toc">
+    <h3>Зміст</h3>
+    <ul>
+      <li><a href="#now"><span class="ico">⭐</span>Що головне зараз</a></li>
+      <li><a href="#models"><span class="ico">🧠</span>Моделі та «зусилля»</a></li>
+      <li><a href="#workflows"><span class="ico">🕸️</span>Workflows і агенти</a></li>
+      <li><a href="#bg"><span class="ico">🌙</span>Фонові сесії</a></li>
+      <li><a href="#auto"><span class="ico">⚡</span>Auto mode і дозволи</a></li>
+      <li><a href="#ui"><span class="ico">🖥️</span>Інтерфейс терміналу</a></li>
+      <li><a href="#plugins"><span class="ico">🧩</span>Плагіни та скіли</a></li>
+      <li><a href="#mcp"><span class="ico">🔌</span>MCP та конектори</a></li>
+      <li><a href="#voice"><span class="ico">🎙️</span>Голос і Remote</a></li>
+      <li><a href="#hooks"><span class="ico">🪝</span>Hooks і SDK</a></li>
+      <li><a href="#history"><span class="ico">📜</span>Як усе починалось</a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== NOW ===== -->
+  <section id="now">
+    <h2>⭐ Що головне зараз</h2>
+    <p class="sub">Найсвіжіше і найважливіше — версії 2.1.150+</p>
+
+    <div class="feat">
+      <h4>Opus 4.8 <span class="tag">2.1.154</span></h4>
+      <p>Нова найпотужніша модель. За замовчуванням працює на «високому зусиллі» (high effort). Для найскладніших задач є <span class="cmd">/effort xhigh</span>. «Fast mode» на Opus 4.8 тепер у рази дешевший: 2× ціна за 2.5× швидкість.</p>
+    </div>
+
+    <div class="feat">
+      <h4>Динамічні Workflows <span class="tag">2.1.154</span></h4>
+      <p>Попроси Claude створити workflow — і він оркеструє роботу між десятками-сотнями агентів у фоні. Дозволяє братися за більші й складніші задачі. Перегляд: <span class="cmd">/workflows</span>.</p>
+    </div>
+
+    <div class="feat">
+      <h4>Agent view — єдиний список усіх сесій <span class="tag">2.1.139</span></h4>
+      <p>Команда <span class="cmd">claude agents</span> показує всі сесії Claude Code: які працюють, які чекають на тебе, які завершені. Можна запускати фонові задачі прямо звідти.</p>
+    </div>
+
+    <div class="feat">
+      <h4>Команда <span class="cmd">/goal</span> <span class="tag">2.1.139</span></h4>
+      <p>Задаєш умову завершення — і Claude працює через кілька ходів, поки ціль не досягнута. Показує живий лічильник часу/ходів/токенів.</p>
+    </div>
+
+    <ul class="clean">
+      <li><b>Auto mode без згоди.</b> Більше не треба окремо вмикати — працює одразу (з 2.1.152).</li>
+      <li><b>«Худий» системний промпт</b> тепер за замовчуванням для всіх моделей, крім старіших — економія контексту (2.1.154).</li>
+      <li><b><span class="cmd">/code-review</span></b> замінив <span class="cmd">/simplify</span>: шукає реальні баги на заданому рівні зусиль, може лишати коментарі в GitHub PR.</li>
+      <li><b>1M контексту для Opus 4.7/4.8</b> за замовчуванням на Max/Team/Enterprise.</li>
+    </ul>
+
+    <details class="minor">
+      <summary>Дрібні фікси цього періоду</summary>
+      <div class="mini"><ul class="clean">
+        <li>Виправлено помилки API 400 з блоками «thinking» на Opus 4.8.</li>
+        <li>Менше витоків пам'яті в довгих сесіях.</li>
+        <li>Покращено рендеринг diff для великих файлів.</li>
+        <li>Markdown тепер малює чекбокси <span class="cmd">- [ ]</span> / <span class="cmd">- [x]</span>.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <!-- ===== MODELS ===== -->
+  <section id="models">
+    <h2>🧠 Моделі та «зусилля»</h2>
+    <p class="sub">Як еволюціонували моделі й налаштування інтелекту/швидкості</p>
+
+    <ul class="clean">
+      <li><b>Рівні зусиль (effort).</b> Спрощено до low / medium / high / xhigh. Слайдер <span class="cmd">/effort</span> (без аргументів) — інтерактивний, від «Faster» до «Smarter».</li>
+      <li><b>Opus 4.6 → 4.7 → 4.8.</b> Кожна нова версія потужніша; «ultrathink» вмикає максимальне зусилля на наступний хід.</li>
+      <li><b>Sonnet 4.6</b> з вікном 1M контексту замінив Sonnet 4.5.</li>
+      <li><b>Haiku 4.5</b> — швидка модель для виконання; у plan mode автоматично використовує Sonnet.</li>
+      <li><b>Fast mode</b> (<span class="cmd">/fast</span>) — Opus із пришвидшеним виводом, без зниження якості до меншої моделі.</li>
+      <li><b>Зміна моделі попереджає,</b> що наступна відповідь перечитає всю історію без кешу (дорожче).</li>
+    </ul>
+
+    <details class="minor">
+      <summary>Технічні деталі та фікси моделей</summary>
+      <div class="mini"><ul class="clean">
+        <li>Підтримка Bedrock, Vertex AI, Microsoft Foundry, Mantle.</li>
+        <li><span class="cmd">ANTHROPIC_DEFAULT_*_MODEL</span> — керування алясами opus/sonnet/haiku.</li>
+        <li>Виправлено хибне раннє автостиснення контексту на 1M-моделях.</li>
+        <li>Старі Opus 4/4.1 прибрано з першого API — користувачів перенесено на 4.6+.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <!-- ===== WORKFLOWS ===== -->
+  <section id="workflows">
+    <h2>🕸️ Workflows і агенти</h2>
+    <p class="sub">Багатоагентна оркестрація — найбільший напрям розвитку</p>
+
+    <ul class="clean">
+      <li><b>Subagents (<span class="cmd">/agents</span>).</b> Можна створювати спеціалізованих агентів під конкретні задачі, з власною моделлю й набором інструментів.</li>
+      <li><b>Explore-агент</b> на Haiku — швидко шукає по кодовій базі, щоб економити контекст.</li>
+      <li><b>Agent teams</b> (research preview) — кілька агентів співпрацюють; вмикається <span class="cmd">CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</span>.</li>
+      <li><b>Динамічні workflows</b> — Claude сам оркеструє десятки-сотні агентів у фоні (див. «Що головне зараз»).</li>
+      <li><b>Worktree-ізоляція</b> — агенти можуть працювати в окремих git-гілках, щоб не конфліктувати.</li>
+    </ul>
+
+    <details class="minor">
+      <summary>Деталі та фікси агентів</summary>
+      <div class="mini"><ul class="clean">
+        <li>Агенти вміють динамічно обирати модель субагентів.</li>
+        <li>Фонові агенти зберігають часткові результати при зупинці.</li>
+        <li>Hooks <span class="cmd">SubagentStart</span>, <span class="cmd">TeammateIdle</span>, <span class="cmd">TaskCompleted</span>.</li>
+        <li>Багато виправлень витоків пам'яті в багатоагентних сесіях.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <!-- ===== BACKGROUND ===== -->
+  <section id="bg">
+    <h2>🌙 Фонові сесії та задачі</h2>
+    <p class="sub">Запускай довгі задачі у фоні, поки працюєш над іншим</p>
+
+    <ul class="clean">
+      <li><b>Фонові команди (Ctrl+B).</b> Будь-яку bash-команду — dev-сервери, логи — можна відправити у фон, і Claude продовжує роботу.</li>
+      <li><b>Фонові агенти.</b> Запускаються через <span class="cmd">claude --bg</span>, <span class="cmd">/bg</span> або стрілку <span class="cmd">←←</span>; повідомляють про завершення.</li>
+      <li><b>Закріплені сесії (Ctrl+T)</b> в <span class="cmd">claude agents</span> — лишаються живими при простої й оновлюються на місці.</li>
+      <li><b><span class="cmd">claude agents</span></b> — повноцінний дашборд: запуск, перегляд, шелл-команди як фонові сесії (<span class="cmd">! &lt;команда&gt;</span>).</li>
+    </ul>
+
+    <details class="minor">
+      <summary>Дрібні фікси фонових сесій</summary>
+      <div class="mini"><ul class="clean">
+        <li>Збереження стану при засинанні/пробудженні Mac.</li>
+        <li>Авто-прибирання порожніх idle-сесій через 5 хв.</li>
+        <li>Виправлено worktree-ізоляцію для субагентів у фоні.</li>
+        <li>Підтримка <span class="cmd">--add-dir</span>, <span class="cmd">--model</span>, <span class="cmd">--effort</span> для фонових задач.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <!-- ===== AUTO MODE ===== -->
+  <section id="auto">
+    <h2>⚡ Auto mode і дозволи</h2>
+    <p class="sub">Менше підтверджень, безпечніше виконання</p>
+
+    <ul class="clean">
+      <li><b>Auto mode</b> — автоматично схвалює безпечні дії, перепитує лише на ризикованих. Більше не вимагає окремого вмикання.</li>
+      <li><b>Правила дозволів з шаблонами:</b> <span class="cmd">Bash(npm *)</span>, <span class="cmd">Bash(git * main)</span> — <span class="cmd">*</span> у будь-якій позиції.</li>
+      <li><b><span class="cmd">/permissions</span></b> із пошуком; <span class="cmd">/doctor</span> попереджає про недосяжні правила.</li>
+      <li><b><span class="cmd">/less-permission-prompts</span></b> — сканує лог і пропонує allowlist частих read-only команд.</li>
+      <li><b>Sandbox-режим</b> для Bash (Linux/Mac) — ізоляція мережі й файлів.</li>
+      <li><b>Багато виправлень безпеки:</b> закрито обходи дозволів через line-continuation, heredoc, env-змінні, прототипні властивості JS.</li>
+    </ul>
+
+    <details class="minor">
+      <summary>Дрібні фікси дозволів і безпеки</summary>
+      <div class="mini"><ul class="clean">
+        <li>Захист <span class="cmd">rm -rf $HOME</span> навіть зі слешем на кінці.</li>
+        <li>Managed settings через macOS plist / Windows Registry.</li>
+        <li><span class="cmd">PreToolUse</span> hooks можуть змінювати вхідні дані інструмента.</li>
+        <li>Виправлено десятки хибних запитів на дозвіл для безпечних команд.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <!-- ===== UI ===== -->
+  <section id="ui">
+    <h2>🖥️ Інтерфейс терміналу</h2>
+    <p class="sub">Рендеринг, навігація, продуктивність вводу</p>
+
+    <ul class="clean">
+      <li><b>Повноекранний режим (<span class="cmd">/tui fullscreen</span>)</b> — рендеринг без мерехтіння, прокрутка мишею, авто-копіювання при виділенні.</li>
+      <li><b>Vim-режим</b> з повним набором: visual mode (<span class="cmd">v</span>/<span class="cmd">V</span>), text objects, оператори yank/paste, <span class="cmd">/</span> для пошуку історії.</li>
+      <li><b>Кастомні гарячі клавіші</b> — <span class="cmd">/keybindings</span>, chord-послідовності.</li>
+      <li><b>Кастомний статус-рядок</b> (<span class="cmd">/statusline</span>) з вартістю сесії, гілкою, PR-статусом.</li>
+      <li><b>Теми</b> — кастомні теми, «Auto (match terminal)», підсвітка синтаксису.</li>
+      <li><b>Ctrl+R</b> — пошук історії команд; <b>Ctrl+G</b> — зовнішній редактор.</li>
+      <li><b>Голос (STT)</b> — диктування 20 мовами, зокрема <b>українською</b>.</li>
+    </ul>
+
+    <details class="minor">
+      <summary>Дрібні фікси інтерфейсу</summary>
+      <div class="mini"><ul class="clean">
+        <li>Багато виправлень рендерингу CJK, RTL, emoji, Indic-шрифтів.</li>
+        <li>Виправлено дублювання scrollback при ресайзі.</li>
+        <li>Покращено вставку зображень (clipboard, drag&drop, WSL).</li>
+        <li>Shift+Enter працює «з коробки» в iTerm2, WezTerm, Ghostty, Kitty.</li>
+        <li>Markdown-таблиці, посилання, блоки коду — десятки правок.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <!-- ===== PLUGINS ===== -->
+  <section id="plugins">
+    <h2>🧩 Плагіни та скіли</h2>
+    <p class="sub">Розширення Claude Code командами, агентами, hooks</p>
+
+    <ul class="clean">
+      <li><b>Система плагінів</b> (<span class="cmd">/plugin</span>) — встановлення з маркетплейсів: команди, агенти, hooks, MCP-сервери, теми, LSP.</li>
+      <li><b>Skills</b> (<span class="cmd">/skills</span>) — спеціалізовані можливості з авто-перезавантаженням при зміні файлів.</li>
+      <li><b>Скіли й слеш-команди об'єднані</b> в одну ментальну модель.</li>
+      <li><b><span class="cmd">claude plugin init</span></b> — створення плагіна; плагіни в <span class="cmd">.claude/skills</span> вантажаться автоматично.</li>
+      <li><b>Командна робота:</b> <span class="cmd">extraKnownMarketplaces</span> для спільних плагінів у репо.</li>
+    </ul>
+
+    <details class="minor">
+      <summary>Деталі плагінів і скілів</summary>
+      <div class="mini"><ul class="clean">
+        <li><span class="cmd">${CLAUDE_PLUGIN_ROOT}</span>, <span class="cmd">${CLAUDE_PLUGIN_DATA}</span>, <span class="cmd">${CLAUDE_SKILL_DIR}</span>.</li>
+        <li>Плагіни можуть везти <span class="cmd">settings.json</span> і виконувані файли в <span class="cmd">bin/</span>.</li>
+        <li><span class="cmd">context: fork</span> — запуск скіла в окремому субагенті.</li>
+        <li>Пінінг плагінів до конкретного git-коміту.</li>
+        <li>Сотні виправлень завантаження, залежностей, кешу плагінів.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <!-- ===== MCP ===== -->
+  <section id="mcp">
+    <h2>🔌 MCP та конектори</h2>
+    <p class="sub">Підключення зовнішніх сервісів і даних</p>
+
+    <ul class="clean">
+      <li><b>MCP-сервери</b> — stdio, SSE, Streamable HTTP; OAuth-авторизація.</li>
+      <li><b>Конектори claude.ai</b> — Slack, Gmail, Notion, Figma, ClickUp, Google Drive тощо прямо в Claude Code.</li>
+      <li><b>Tool search (auto)</b> — коли MCP-інструментів забагато (&gt;10% контексту), їх описи вантажаться на вимогу, економлячи контекст.</li>
+      <li><b>@-mention ресурсів</b> MCP; elicitation (інтерактивний ввід посеред задачі).</li>
+      <li><b><span class="cmd">--mcp-config</span></b> — кілька конфіг-файлів; expanding-змінні.</li>
+    </ul>
+
+    <details class="minor">
+      <summary>Дрібні фікси MCP</summary>
+      <div class="mini"><ul class="clean">
+        <li>Багато виправлень OAuth: refresh-токени, race-conditions, keychain.</li>
+        <li>Авто-перепідключення при обриві SSE/HTTP.</li>
+        <li>Бінарний контент (PDF, Office, аудіо) зберігається на диск, а не в контекст.</li>
+        <li>Пагінація <span class="cmd">tools/list</span>; <span class="cmd">list_changed</span> сповіщення.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <!-- ===== VOICE / REMOTE ===== -->
+  <section id="voice">
+    <h2>🎙️ Голос і Remote Control</h2>
+    <p class="sub">Диктування й керування з телефона/браузера</p>
+
+    <ul class="clean">
+      <li><b>Voice mode (<span class="cmd">/voice</span>)</b> — диктування 20 мовами, push-to-talk, рендерінг inline.</li>
+      <li><b>Remote Control (<span class="cmd">/remote-control</span>)</b> — підключення сесії до claude.ai, щоб продовжити з браузера чи телефона.</li>
+      <li><b>Teleport (<span class="cmd">/teleport</span>)</b> — відновлення віддалених сесій.</li>
+      <li><b>Push-сповіщення</b> на мобільний, коли Claude вирішить.</li>
+      <li><b>Фонові задачі з claude.ai</b> — почни повідомлення з <span class="cmd">&amp;</span>.</li>
+    </ul>
+
+    <details class="minor">
+      <summary>Дрібні фікси голосу і Remote</summary>
+      <div class="mini"><ul class="clean">
+        <li>Українська й ще 9 мов додані до STT (2.1.69).</li>
+        <li>Виправлено проблеми мікрофона на macOS, Windows, WSL2.</li>
+        <li>Кращі заголовки Remote-сесій з першого повідомлення.</li>
+        <li>Перепідключення після сну/обриву WebSocket.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <!-- ===== HOOKS / SDK ===== -->
+  <section id="hooks">
+    <h2>🪝 Hooks і SDK</h2>
+    <p class="sub">Автоматизація та програмний доступ</p>
+
+    <ul class="clean">
+      <li><b>Hooks</b> — реагування на події: <span class="cmd">PreToolUse</span>, <span class="cmd">PostToolUse</span>, <span class="cmd">SessionStart</span>, <span class="cmd">UserPromptSubmit</span>, <span class="cmd">Stop</span> та ін.</li>
+      <li><b>HTTP hooks</b> — можуть POST-ити JSON на URL і отримувати JSON.</li>
+      <li><b>MCP-tool hooks</b> — hook може напряму викликати MCP-інструмент (<span class="cmd">type: "mcp_tool"</span>).</li>
+      <li><b>Claude Agent SDK</b> (раніше Claude Code SDK) — TypeScript і Python; <span class="cmd">canUseTool</span>, structured outputs, custom tools.</li>
+      <li><b>Print/headless режим</b> (<span class="cmd">-p</span>) — для скриптів і CI; <span class="cmd">--bare</span> для швидких викликів.</li>
+      <li><b>Cron і <span class="cmd">/loop</span></b> — запуск промптів за розкладом / на інтервалі.</li>
+    </ul>
+
+    <details class="minor">
+      <summary>Деталі hooks і SDK</summary>
+      <div class="mini"><ul class="clean">
+        <li>Багато подій: <span class="cmd">SubagentStart</span>, <span class="cmd">PreCompact</span>, <span class="cmd">PostCompact</span>, <span class="cmd">ConfigChange</span>, <span class="cmd">CwdChanged</span>, <span class="cmd">FileChanged</span>.</li>
+        <li>Hooks у frontmatter агентів/скілів/плагінів.</li>
+        <li>OpenTelemetry — детальна телеметрія, трейсинг, метрики.</li>
+        <li>Setup hook через <span class="cmd">--init</span> / <span class="cmd">--maintenance</span>.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <!-- ===== HISTORY ===== -->
+  <section id="history">
+    <h2>📜 Як усе починалось</h2>
+    <p class="sub">Ключові віхи від 0.2.x до 2.0 — щоб бачити масштаб шляху</p>
+
+    <ul class="clean">
+      <li><b>0.2.21–0.2.50.</b> Базове: кастомні слеш-команди, MCP-сервери, vim-біндинги, авто-стиснення розмов, web fetch.</li>
+      <li><b>0.2.93.</b> З'явився Todo-список для організації роботи Claude.</li>
+      <li><b>0.2.96–1.0.11.</b> Підтримка Claude Max, потім Pro підписок.</li>
+      <li><b>1.0.0.</b> 🎉 Загальна доступність + моделі Sonnet 4 і Opus 4.</li>
+      <li><b>1.0.38.</b> Випуск Hooks — автоматизація реакцій на події.</li>
+      <li><b>1.0.60.</b> Кастомні субагенти (<span class="cmd">/agents</span>).</li>
+      <li><b>1.0.71–1.0.72.</b> Фонові команди (Ctrl+B), кастомний статус-рядок, гнучкі дозволи.</li>
+      <li><b>2.0.0.</b> Нативне розширення VS Code, <span class="cmd">/rewind</span>, <span class="cmd">/usage</span>, перейменування SDK на Agent SDK.</li>
+      <li><b>2.0.12.</b> Запуск системи плагінів.</li>
+      <li><b>2.0.20–2.0.51.</b> Claude Skills, structured outputs, Opus 4.5, Claude Code для Desktop.</li>
+    </ul>
+
+    <details class="minor">
+      <summary>Ще віхи раннього періоду</summary>
+      <div class="mini"><ul class="clean">
+        <li>0.2.34 — vim-біндинги; 0.2.47 — Tab-автодоповнення, Shift+Tab авто-прийом.</li>
+        <li>0.2.105 — веб-пошук; 0.2.107 — імпорти в CLAUDE.md.</li>
+        <li>1.0.51 — нативний Windows; 1.0.58 — читання PDF.</li>
+        <li>1.0.81 — output styles (Explanatory, Learning).</li>
+        <li>2.0.17 — Haiku 4.5 і Explore-субагент; 2.0.24 — sandbox mode.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <div class="no-results" id="noResults">Нічого не знайдено — спробуй інше слово або очисти пошук.</div>
+
+</div>
+
+<footer>
+  Огляд складено з офіційного <code>/release-notes</code> Claude Code <span class="dot">·</span> українською <span class="dot">·</span> TEMPUS
+</footer>
+
+<script>
+  const q = document.getElementById('q');
+  const sections = Array.from(document.querySelectorAll('section'));
+  const noRes = document.getElementById('noResults');
+  const toc = document.querySelector('.toc');
+  const note = document.querySelector('.note');
+
+  q.addEventListener('input', () => {
+    const term = q.value.trim().toLowerCase();
+    if(!term){
+      sections.forEach(s => s.style.display = '');
+      noRes.style.display = 'none';
+      toc.style.display = '';
+      note.style.display = '';
+      return;
+    }
+    toc.style.display = 'none';
+    note.style.display = 'none';
+    let any = false;
+    sections.forEach(s => {
+      const match = s.textContent.toLowerCase().includes(term);
+      s.style.display = match ? '' : 'none';
+      if(match) any = true;
+      // auto-open minor details when searching so hidden text is found
+      const d = s.querySelector('details.minor');
+      if(d) d.open = match;
+    });
+    noRes.style.display = any ? 'none' : 'block';
+  });
+</script>
+
+</body>
+</html>
